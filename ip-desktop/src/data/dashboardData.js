@@ -43,7 +43,7 @@ export const navigation = [
   {
     title: 'HỆ THỐNG',
     items: [
-      { label: 'Quản trị', icon: 'shield-check' },
+      { label: 'Quản trị', icon: 'shield-check', page: 'admin' },
       { label: 'Dữ liệu', icon: 'database', page: 'data' },
     ],
   },

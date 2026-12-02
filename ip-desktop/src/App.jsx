@@ -12,11 +12,13 @@ import MaterialStock from './pages/warehouse/MaterialStock'
 import StockMovementsPage from './pages/warehouse/StockMovementsPage'
 import Stocktake from './pages/warehouse/Stocktake'
 import Projects from './pages/projects/Projects'
+import AdminPage from './pages/admin/AdminPage'
 
 // Mã trang (trường "page" trong data/dashboardData.js) -> component
 const PAGES = {
   dashboard: Dashboard,
   projects: Projects,
+  admin: AdminPage,
   data: DataAdmin,
   'wh-overview': WarehouseOverview,
   'wh-materials': MaterialStock,

@@ -59,3 +59,43 @@ export function employeeLabel(employee) {
   if (!employee) return ''
   return employee.title_prefix ? `${employee.title_prefix} ${employee.full_name}` : employee.full_name
 }
+
+// profiles.account_status
+export const ACCOUNT_STATUS = {
+  pending: 'Chờ duyệt',
+  active: 'Hoạt động',
+  locked: 'Tạm khoá',
+  disabled: 'Vô hiệu hoá',
+}
+export const ACCOUNT_STATUS_TONE = {
+  pending: 'amber',
+  active: 'green',
+  locked: 'red',
+  disabled: 'gray',
+}
+
+// permissions.action – thứ tự cột trong ma trận phân quyền
+export const PERMISSION_ACTIONS = [
+  ['select', 'Xem'],
+  ['insert', 'Thêm'],
+  ['update', 'Sửa'],
+  ['delete', 'Xoá / huỷ'],
+  ['approve', 'Duyệt'],
+  ['export', 'Xuất file'],
+  ['view_report', 'Xem báo cáo'],
+]
+
+// role_permissions.scope – phạm vi dữ liệu của quyền
+export const PERMISSION_SCOPE = {
+  all: 'Toàn công ty',
+  department: 'Phòng ban',
+  assigned: 'Được phân công',
+  own: 'Tự tạo',
+}
+// Nhãn ngắn trong ô ma trận
+export const PERMISSION_SCOPE_SHORT = {
+  all: 'Toàn CT',
+  department: 'Phòng',
+  assigned: 'Phân công',
+  own: 'Tự tạo',
+}
