@@ -1,0 +1,99 @@
+/* ===================================================================
+   Riêng trang Quản trị: chọn vai trò, tiến trình các bước, ma trận quyền.
+   Phần dùng chung (nút, bảng, hộp thoại...) nằm ở ui.css.
+   =================================================================== */
+
+/* ---------- Hộp thoại tài khoản ---------- */
+.ui-section-title {
+  margin: 6px 0 -2px; padding-top: 10px; border-top: 1px solid #eeebe5;
+  font-size: 12px; font-weight: 700; color: #142130; text-transform: uppercase; letter-spacing: .4px;
+  display: flex; align-items: center; gap: 10px; flex-wrap: wrap;
+}
+.ui-form-grid > .ui-section-title:first-child { border-top: 0; padding-top: 0; }
+.ui-section-sub { font-size: 11.5px; font-weight: 500; color: #4b5968; text-transform: none; letter-spacing: 0; }
+.ui-subsection { display: flex; flex-direction: column; gap: 12px; }
+.ui-subsection .ui-note { margin: 0; }
+.mono { font-family: Consolas, 'Courier New', monospace; letter-spacing: .3px; }
+
+.ui-role-grid { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 8px; }
+.ui-role-option {
+  display: flex; align-items: flex-start; gap: 9px; padding: 9px 11px; border: 1px solid #e2dfd9; border-radius: 7px;
+  cursor: pointer; background: #fff; transition: border-color .15s, background .15s;
+}
+.ui-role-option:hover { border-color: #c9c5bd; }
+.ui-role-option.checked { border-color: #142130; background: #f6f5f2; }
+.ui-role-option.locked { opacity: .55; cursor: not-allowed; }
+.ui-role-option input { margin-top: 2px; }
+.ui-role-option strong { display: flex; align-items: center; gap: 5px; font-size: 12px; color: #142130; }
+.ui-role-option small { display: block; font-size: 10.5px; color: #75808e; margin-top: 2px; line-height: 1.35; }
+.ui-role-priv { color: #c72b2b; flex-shrink: 0; }
+
+.ui-steps { list-style: none; margin: 0 0 10px; padding: 10px 12px; border-radius: 6px; background: #f6f5f2; display: flex; flex-direction: column; gap: 5px; }
+.ui-steps li { display: flex; align-items: center; gap: 8px; font-size: 12px; color: #84909d; }
+.ui-steps li.running { color: #142130; font-weight: 600; }
+.ui-steps li.done { color: #087443; }
+.ui-steps li.error { color: #c72b2b; font-weight: 600; }
+.ui-step-dot { width: 14px; height: 14px; display: inline-grid; place-items: center; }
+.ui-step-dot::before { content: ''; width: 6px; height: 6px; border-radius: 50%; background: #c9c5bd; }
+
+.ui-credential {
+  display: grid; grid-template-columns: 1fr 1fr auto; align-items: center; gap: 14px;
+  padding: 12px 14px; margin-bottom: 12px; border: 1px dashed #c9c5bd; border-radius: 8px; background: #fffdf5;
+}
+.ui-credential small { display: block; font-size: 10.5px; color: #75808e; margin-bottom: 3px; }
+.ui-credential strong { font-size: 13px; color: #142130; word-break: break-all; }
+
+/* ---------- Danh sách tài khoản ---------- */
+.ui-cell-roles { max-width: 280px; }
+.ui-cell-roles .ui-badge { margin-bottom: 3px; }
+.ui-table td strong .ui-badge { margin-left: 6px; }
+.ui-blocked { font-size: 11px; cursor: help; }
+
+/* ---------- Vai trò & ma trận quyền ---------- */
+.ui-roles-layout { display: grid; grid-template-columns: 260px minmax(0, 1fr); gap: 18px; align-items: start; }
+.ui-role-list { position: sticky; top: 76px; max-height: calc(100vh - 100px); overflow-y: auto; }
+.ui-role-item {
+  display: block; width: 100%; text-align: left; padding: 10px 16px; border: 0; border-bottom: 1px solid #eeebe5;
+  background: #fff; cursor: pointer; position: relative;
+}
+.ui-role-item:hover { background: #fbfaf7; }
+.ui-role-item.active { background: #f3f1ec; }
+.ui-role-item.active::before { content: ''; position: absolute; left: 0; top: 8px; bottom: 8px; width: 3px; border-radius: 0 3px 3px 0; background: #f4c72e; }
+.ui-role-item strong { display: flex; align-items: center; gap: 5px; font-size: 12.5px; color: #142130; }
+.ui-role-item small { display: block; font-size: 10.5px; color: #84909d; margin-top: 3px; }
+
+.ui-role-head { display: flex; align-items: flex-start; justify-content: space-between; gap: 16px; padding: 16px; }
+.ui-role-head h3 { margin: 0 0 4px; font-size: 17px; color: #142130; display: flex; align-items: center; gap: 8px; }
+.ui-role-head p { margin: 0 0 8px; font-size: 12px; color: #4b5968; }
+.ui-code { font-family: Consolas, monospace; font-size: 11px; font-weight: 500; padding: 2px 6px; border-radius: 4px; background: #efede8; color: #4b5968; }
+.ui-holders { display: flex; flex-wrap: wrap; align-items: center; gap: 6px; padding: 10px 16px; border-top: 1px solid #eeebe5; font-size: 12px; color: #4b5968; }
+.ui-holder { padding: 3px 8px; border-radius: 12px; background: #f3f1ec; font-size: 11px; color: #233348; }
+
+.ui-save-bar { display: flex; align-items: center; gap: 8px; font-size: 11.5px; color: #a65c00; font-weight: 600; }
+
+.ui-matrix th { text-align: center; white-space: normal; line-height: 1.2; }
+.ui-matrix th:first-child { text-align: left; }
+.ui-matrix td { padding: 6px 6px; text-align: center; }
+.ui-matrix td.ui-matrix-module { text-align: left; min-width: 150px; padding-left: 16px; }
+.ui-matrix-row { margin-top: 5px; height: 24px; max-width: 140px; border: 1px dashed #d8d5cf; border-radius: 5px; background: transparent; font-size: 10.5px; color: #75808e; padding: 0 4px; cursor: pointer; }
+.ui-matrix td.changed { background: #fff7d6; }
+.ui-scope-select {
+  width: 100%; min-width: 78px; height: 28px; border: 1px solid #e2dfd9; border-radius: 5px; padding: 0 4px;
+  font-size: 11px; font-weight: 600; background: #fff; cursor: pointer;
+}
+.ui-scope-select.none { color: #b0b7bf; font-weight: 400; }
+.ui-scope-select.all, .ui-scope.all { color: #142130; }
+.ui-scope-select.department, .ui-scope.department { color: #17619b; }
+.ui-scope-select.assigned, .ui-scope.assigned { color: #087443; }
+.ui-scope-select.own, .ui-scope.own { color: #a65c00; }
+.ui-scope-select option { color: #172638; font-weight: 400; }
+.ui-scope { font-size: 11px; font-weight: 600; }
+.ui-scope.none { color: #c9c5bd; font-weight: 400; }
+
+@media (max-width: 1100px) {
+  .ui-roles-layout { grid-template-columns: 1fr; }
+  .ui-role-list { position: static; max-height: none; }
+}
+@media (max-width: 700px) {
+  .ui-role-grid, .ui-credential { grid-template-columns: 1fr; }
+}
