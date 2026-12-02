@@ -1,7 +1,10 @@
 // Hộp thoại tạo / sửa phiếu nhập kho hoặc xuất kho (bảng stock_movements).
-import { useEffect, useMemo, useState } from 'react'
-import { createMovement, suggestDocNo, updateMovement } from '../../services/warehouse'
+// Phiếu nhập mới: vật tư không cố định theo công trình – chọn được mọi vật tư trong danh mục chung;
+// công trình chưa có vật tư đó thì tự thêm vào danh sách vật tư công trình (định mức 0) khi ghi phiếu.
+import { useEffect, useMemo, useRef, useState } from 'react'
+import { createMovement, createProjectMaterial, fetchCatalog, suggestDocNo, updateMovement } from '../../services/warehouse'
 import { toMessage } from '../../hooks/errors'
+import { useAsync } from '../../hooks/useAsync'
 import { employeeLabel } from '../../utils/labels'
 import { fmtMoney, fmtQty, num, todayISO } from '../../utils/format'
 import { ErrorBanner, Field, Modal, ProjectSelect } from '../ui'
@@ -41,6 +44,21 @@ export default function MovementDialog({ type, movement, lookups, defaultProject
   )
   const material = lookups.stockByPm.get(form.projectMaterialId)
 
+  // Vật tư trong danh mục chung mà công trình chưa có (chỉ khi tạo phiếu nhập)
+  const allowCatalog = isReceipt && !isEdit
+  const catalog = useAsync(() => (allowCatalog ? fetchCatalog() : null), [allowCatalog])
+  const otherMaterials = useMemo(() => {
+    if (!catalog.data || !form.projectId) return []
+    const have = new Set(materials.map((m) => m.material_id))
+    return catalog.data.filter((c) => c.is_active && !have.has(c.id))
+  }, [catalog.data, materials, form.projectId])
+  const newMaterial = form.projectMaterialId.startsWith('cat:')
+    ? otherMaterials.find((c) => `cat:${c.id}` === form.projectMaterialId)
+    : null
+  const unit = material?.unit || newMaterial?.unit || ''
+  // Dòng vật tư công trình đã tự thêm ở lần lưu trước (lưu phiếu lỗi rồi bấm lưu lại)
+  const createdPm = useRef(new Map())
+
   // Gợi ý số phiếu kế tiếp khi đổi công trình (nếu người dùng chưa tự gõ)
   useEffect(() => {
     if (docTouched || !form.projectId) return
@@ -70,7 +88,7 @@ export default function MovementDialog({ type, movement, lookups, defaultProject
 
   function validate() {
     if (!form.projectId) return 'Vui lòng chọn công trình.'
-    if (!form.projectMaterialId) return 'Vui lòng chọn vật tư.'
+    if (!form.projectMaterialId || (form.projectMaterialId.startsWith('cat:') && !newMaterial)) return 'Vui lòng chọn vật tư.'
     if (!form.date) return 'Vui lòng chọn ngày phiếu.'
     if (!(qty > 0)) return 'Số lượng phải lớn hơn 0.'
     if (!isReceipt && qty > available)
@@ -103,6 +121,15 @@ export default function MovementDialog({ type, movement, lookups, defaultProject
     setSaving(true)
     setError('')
     try {
+      // Vật tư chưa có ở công trình -> thêm vào danh sách vật tư công trình trước
+      if (newMaterial) {
+        const key = `${form.projectId}:${newMaterial.id}`
+        if (!createdPm.current.has(key)) {
+          const pm = await createProjectMaterial({ project_id: form.projectId, material_id: newMaterial.id })
+          createdPm.current.set(key, pm.id)
+        }
+        row.project_material_id = createdPm.current.get(key)
+      }
       const saved = isEdit
         ? await updateMovement(movement.id, row)
         : await createMovement({ ...row, movement_type: type })
@@ -140,7 +167,9 @@ export default function MovementDialog({ type, movement, lookups, defaultProject
           required
           full
           hint={
-            form.projectId && materials.length === 0
+            newMaterial
+              ? 'Công trình chưa có vật tư này: sẽ tự thêm vào danh sách vật tư công trình (định mức 0) khi ghi phiếu.'
+              : form.projectId && materials.length === 0 && !allowCatalog
               ? 'Công trình chưa có vật tư nào. Thêm vật tư ở màn hình "Kho vật tư" trước.'
               : material
                 ? `Tồn hiện tại: ${fmtQty(material.stock_qty)} ${material.unit} · Định mức ${fmtQty(material.plan_qty)} · Đã nhập ${fmtQty(material.receipt_qty)}`
@@ -149,11 +178,30 @@ export default function MovementDialog({ type, movement, lookups, defaultProject
         >
           <select className="ui-select" value={form.projectMaterialId} onChange={set('projectMaterialId')} disabled={!form.projectId}>
             <option value="">— Chọn vật tư —</option>
-            {materials.map((m) => (
-              <option key={m.project_material_id} value={m.project_material_id}>
-                {m.material_name} ({m.unit}) — tồn {fmtQty(m.stock_qty)}
-              </option>
-            ))}
+            {allowCatalog && otherMaterials.length > 0 ? (
+              <>
+                <optgroup label="Vật tư của công trình">
+                  {materials.map((m) => (
+                    <option key={m.project_material_id} value={m.project_material_id}>
+                      {m.material_name} ({m.unit}) — tồn {fmtQty(m.stock_qty)}
+                    </option>
+                  ))}
+                </optgroup>
+                <optgroup label="Vật tư khác trong danh mục (tự thêm vào công trình)">
+                  {otherMaterials.map((c) => (
+                    <option key={c.id} value={`cat:${c.id}`}>
+                      {c.name} ({c.unit})
+                    </option>
+                  ))}
+                </optgroup>
+              </>
+            ) : (
+              materials.map((m) => (
+                <option key={m.project_material_id} value={m.project_material_id}>
+                  {m.material_name} ({m.unit}) — tồn {fmtQty(m.stock_qty)}
+                </option>
+              ))
+            )}
           </select>
         </Field>
 
@@ -174,7 +222,7 @@ export default function MovementDialog({ type, movement, lookups, defaultProject
         </Field>
 
         <Field
-          label={`Số lượng${material ? ` (${material.unit})` : ''}`}
+          label={`Số lượng${unit ? ` (${unit})` : ''}`}
           required
           error={!isReceipt && qty > available && material ? `Vượt tồn kho (${fmtQty(available)})` : null}
         >

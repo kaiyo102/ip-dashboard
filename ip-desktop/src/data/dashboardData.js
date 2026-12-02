@@ -13,11 +13,11 @@ export const navigation = [
   {
     title: 'HIỆN TRƯỜNG',
     items: [
-      { label: 'Vật tư', icon: 'boxes' },
-      { label: 'CCDC & máy', icon: 'wrench' },
-      { label: 'Giám sát', icon: 'clipboard-check' },
-      { label: 'Khảo sát cải tạo', icon: 'ruler' },
-      { label: 'Thiết kế mẫu', icon: 'drafting-compass' },
+      { label: 'Vật tư', icon: 'boxes', page: 'site-materials' },
+      { label: 'CCDC & máy', icon: 'wrench', page: 'site-tools' },
+      { label: 'Giám sát', icon: 'clipboard-check', page: 'site-inspections' },
+      { label: 'Khảo sát cải tạo', icon: 'ruler', page: 'site-surveys' },
+      { label: 'Thiết kế mẫu', icon: 'drafting-compass', page: 'site-designs' },
     ],
   },
     {

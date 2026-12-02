@@ -10,6 +10,8 @@
 //   report_stock_nxt()   Báo cáo nhập – xuất – tồn trong kỳ
 //   report_purchase_suggestion()  Đề xuất mua vật tư theo dự toán
 //   transfer_material() / void_material_transfer()  Chuyển kho / huỷ chuyển kho
+//   material_stores      Kho chung công ty (gắn với một "công trình kho") – docs/sql/17_kho_chung.sql
+//   move_material_store()  Lấy từ / trả về kho chung, tự thêm vật tư vào kho bên nhận
 //
 // Quy ước: mọi hàm trả dữ liệu hoặc ném lỗi (lỗi của Supabase giữ nguyên để
 // hooks/errors.js -> toMessage() đổi sang tiếng Việt).
@@ -264,4 +266,38 @@ export async function postStocktake({ projectId, date, handlerEmployeeId, note, 
 
 export function fetchStocktakeHistory(projectId) {
   return fetchMovements({ projectId, docPrefix: STOCKTAKE_PREFIX, limit: 500 })
+}
+
+// ---------------------------------------------------------------------
+// Kho chung (material_stores + RPC move_material_store – docs/sql/17_kho_chung.sql)
+// ---------------------------------------------------------------------
+
+// Mã lỗi khi CSDL chưa chạy migration 17 (chưa có bảng / hàm)
+const NOT_MIGRATED = new Set(['42P01', 'PGRST205', 'PGRST202', '42883'])
+export const STORE_NOT_MIGRATED = 'CSDL chưa có kho chung. Quản trị CSDL cần chạy file docs/sql/17_kho_chung.sql trên Supabase.'
+
+// Kho chung: { id, project_id, name } | null (chưa tạo) | { missing: true } (chưa chạy migration)
+export async function fetchCentralStore() {
+  const { data, error } = await supabase.from('material_stores').select('id, project_id, name').eq('kind', 'central').maybeSingle()
+  if (error) {
+    if (NOT_MIGRATED.has(error.code)) return { missing: true }
+    throw error
+  }
+  return data
+}
+
+// direction: 'from_store' (công trình thiếu, lấy từ kho chung) | 'to_store' (công trình dư, trả về kho chung)
+// Một giao dịch: tự thêm vật tư vào kho bên nhận nếu chưa có + chứng từ chuyển + phiếu xuất / nhập.
+export async function moveMaterialStore({ projectId, materialId, direction, quantity, date, note }) {
+  unwrap(
+    await supabase.rpc('move_material_store', {
+      p_project: projectId,
+      p_material: materialId,
+      p_direction: direction,
+      p_quantity: quantity,
+      p_date: date,
+      p_note: note || null,
+    }),
+    { PGRST202: STORE_NOT_MIGRATED, 42883: STORE_NOT_MIGRATED },
+  )
 }
