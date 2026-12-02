@@ -7,7 +7,8 @@
 //   * Tạo tài khoản, đổi email / mật khẩu cần Auth Admin API (service_role) nên đi qua
 //     Edge Function "admin-users"; function kiểm tra quyền NGƯỜI GỌI trước khi làm.
 //   * Quy tắc an toàn do CSDL chặn: không tự sửa tài khoản của mình, tài khoản có vai trò
-//     đặc quyền chỉ quản trị hệ thống quản lý, luôn còn ít nhất một quản trị hệ thống hoạt động,
+//     quản trị (hệ thống / tối cao) chỉ quản trị tối cao quản lý, luôn còn ít nhất một quản trị
+//     tối cao hoạt động, quyền của quản trị tối cao cố định (migration 17),
 //     phải gắn hồ sơ nhân sự đang làm việc trước khi kích hoạt.
 //   * Mỗi thao tác gồm nhiều bước (mỗi bước một RPC, không chung giao dịch). Bước nào cũng
 //     chạy lại an toàn, nên lỗi giữa chừng chỉ cần sửa nguyên nhân rồi lưu lại.

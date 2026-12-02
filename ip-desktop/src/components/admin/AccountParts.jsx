@@ -1,6 +1,6 @@
 // Các phần dùng chung của hộp thoại tài khoản: mật khẩu, chọn nhân sự, chọn vai trò, tiến trình.
 import { useState } from 'react'
-import { Check, Copy, Eye, EyeOff, LoaderCircle, RefreshCw, ShieldAlert, X } from 'lucide-react'
+import { Check, Copy, Crown, Eye, EyeOff, LoaderCircle, RefreshCw, ShieldAlert, X } from 'lucide-react'
 import { Field } from '../ui'
 import { employeeLabel } from '../../utils/labels'
 
@@ -140,19 +140,28 @@ export function employeeProblem(value) {
   return null
 }
 
+// ---------- Biểu tượng cấp quản trị ----------
+// Vương miện: quản trị tối cao. Khiên: vai trò đặc quyền khác (quản trị hệ thống). Vai trò thường: không có.
+export function RoleIcon({ role, size = 12, className = 'ui-role-priv' }) {
+  if (role?.code === 'super_admin') return <Crown size={size} className={className} />
+  if (role?.is_privileged) return <ShieldAlert size={size} className={className} />
+  return null
+}
+
 // ---------- Chọn vai trò ----------
-export function RoleChecklist({ roles, selected, onToggle, isSystemAdmin }) {
+// Vai trò đặc quyền (quản trị hệ thống / tối cao) chỉ quản trị tối cao được gán hoặc gỡ.
+export function RoleChecklist({ roles, selected, onToggle, canGrantPrivileged }) {
   return (
     <div className="full ui-role-grid">
       {roles.map((r) => {
-        const locked = r.is_privileged && !isSystemAdmin
+        const locked = r.is_privileged && !canGrantPrivileged
         return (
-          <label key={r.code} className={`ui-role-option ${selected.has(r.code) ? 'checked' : ''} ${locked ? 'locked' : ''}`} title={locked ? 'Chỉ quản trị hệ thống được gán vai trò này' : r.description || ''}>
+          <label key={r.code} className={`ui-role-option ${selected.has(r.code) ? 'checked' : ''} ${locked ? 'locked' : ''}`} title={locked ? 'Chỉ quản trị tối cao được gán hoặc gỡ vai trò này' : r.description || ''}>
             <input type="checkbox" checked={selected.has(r.code)} disabled={locked} onChange={() => onToggle(r.code)} />
             <span>
               <strong>
                 {r.name}
-                {r.is_privileged && <ShieldAlert size={12} className="ui-role-priv" />}
+                <RoleIcon role={r} />
               </strong>
               <small>{r.description || r.code}</small>
             </span>

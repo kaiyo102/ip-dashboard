@@ -1,10 +1,11 @@
 // Tab "Tài khoản": danh sách tài khoản + thêm, sửa, duyệt, từ chối, khoá / mở khoá,
 // đăng xuất mọi thiết bị, xoá.
 import { useMemo, useState } from 'react'
-import { Lock, LockOpen, LogOut, Pencil, Search, ShieldAlert, Trash2, UserCheck, UserPlus, UserX } from 'lucide-react'
+import { Lock, LockOpen, LogOut, Pencil, Search, Trash2, UserCheck, UserPlus, UserX } from 'lucide-react'
 import StatCard from '../../components/StatCard'
 import CreateAccountDialog from '../../components/admin/CreateAccountDialog'
 import EditAccountDialog from '../../components/admin/EditAccountDialog'
+import { RoleIcon } from '../../components/admin/AccountParts'
 import { Badge, ConfirmDialog, ErrorBanner, Field, Modal, ReasonDialog, TableState } from '../../components/ui'
 import { accountName, isPrivilegedAccount, manageBlockReason } from '../../hooks/admin'
 import { toMessage } from '../../hooks/errors'
@@ -146,7 +147,7 @@ export default function AccountsTab({ admin, canManage, canCreateEmployee, showT
                       {a.roleList.length ? (
                         a.roleList.map((r) => (
                           <Badge key={r.code} tone={r.is_privileged ? 'red' : 'gray'} title={r.description || r.code}>
-                            {r.is_privileged && <ShieldAlert size={10} />} {r.name}
+                            <RoleIcon role={r} size={10} className="" /> {r.name}
                           </Badge>
                         ))
                       ) : (
@@ -161,7 +162,7 @@ export default function AccountsTab({ admin, canManage, canCreateEmployee, showT
                     <td className="ui-actions">
                       {blocked ? (
                         <span className="muted ui-blocked" title={blocked}>
-                          {self ? 'Tài khoản của bạn' : isPrivilegedAccount(a, admin) ? 'Đặc quyền' : ''}
+                          {self ? 'Tài khoản của bạn' : isPrivilegedAccount(a, admin) ? 'Tài khoản quản trị' : ''}
                         </span>
                       ) : (
                         <>

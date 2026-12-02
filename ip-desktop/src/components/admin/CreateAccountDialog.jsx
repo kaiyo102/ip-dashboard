@@ -177,7 +177,7 @@ export default function CreateAccountDialog({ admin, canCreateEmployee, onDone, 
         />
 
         <h4 className="full ui-section-title">Vai trò</h4>
-        <RoleChecklist roles={admin.roles} selected={roles} onToggle={toggleRole} isSystemAdmin={admin.isSystemAdmin} />
+        <RoleChecklist roles={admin.roles} selected={roles} onToggle={toggleRole} canGrantPrivileged={admin.isSuperAdmin} />
 
         <label className="full ui-check">
           <input type="checkbox" checked={form.activate} onChange={(e) => setForm((f) => ({ ...f, activate: e.target.checked }))} />

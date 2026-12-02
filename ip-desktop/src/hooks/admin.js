@@ -1,6 +1,10 @@
 // src/hooks/admin.js
 // Dữ liệu dùng chung cho trang Quản trị: tài khoản, vai trò, nhân sự, phòng ban
-// và thông tin người đang đăng nhập (để chặn tự sửa mình, nhận biết quản trị hệ thống).
+// và thông tin người đang đăng nhập (để chặn tự sửa mình, nhận biết cấp quản trị).
+//
+// Hai cấp quản trị (migrations/17_super_admin.sql):
+//   super_admin  Quản trị tối cao: toàn quyền, duy nhất quản lý được tài khoản / vai trò quản trị.
+//   system_admin Quản trị hệ thống: quản lý tài khoản và vai trò thường, không đụng được cấp quản trị.
 
 import { useMemo } from 'react'
 import { useAsync } from './useAsync.js'
@@ -8,6 +12,10 @@ import { fetchAccounts, fetchRoles } from '../services/admin.js'
 import { fetchDepartments, fetchEmployees, fetchMyContext } from '../services/common.js'
 
 const byKey = (rows, key = 'id') => new Map((rows || []).map((r) => [r[key], r]))
+
+// Thứ tự hiển thị vai trò: quản trị tối cao, quản trị hệ thống, rồi các vai trò khác theo thứ tự tạo
+const ROLE_RANK = { super_admin: 0, system_admin: 1 }
+const roleRank = (r) => ROLE_RANK[r.code] ?? 2
 
 export function useAdminData() {
   const accounts = useAsync(fetchAccounts, [])
@@ -22,7 +30,7 @@ export function useAdminData() {
 
   return useMemo(() => {
     const accountList = accounts.data || []
-    const roleList = roles.data || []
+    const roleList = [...(roles.data || [])].sort((a, b) => roleRank(a) - roleRank(b))
     const roleById = byKey(roleList)
     const myRoles = context.data?.roles || []
     return {
@@ -37,7 +45,9 @@ export function useAdminData() {
       departmentById: byKey(departments.data),
       myUserId: context.data?.user_id || null,
       myRoleCodes: myRoles,
-      isSystemAdmin: myRoles.includes('system_admin'),
+      isSuperAdmin: myRoles.includes('super_admin'),
+      // Quản trị hệ thống TRỞ LÊN (gồm cả quản trị tối cao), khớp private.is_system_admin()
+      isSystemAdmin: myRoles.includes('system_admin') || myRoles.includes('super_admin'),
       // Nhân sự đã gắn với tài khoản nào: employee_id -> account
       accountByEmployee: new Map(accountList.filter((a) => a.employee_id).map((a) => [a.employee_id, a])),
       // Vai trò đang hiệu lực của một tài khoản
@@ -64,7 +74,7 @@ export function accountName(account) {
   return account?.employee?.full_name || account?.display_name || account?.email || '(không tên)'
 }
 
-// Có vai trò đặc quyền (VD quản trị hệ thống) -> chỉ quản trị hệ thống được quản lý
+// Có vai trò đặc quyền (quản trị hệ thống / tối cao) -> chỉ quản trị tối cao được quản lý
 export function isPrivilegedAccount(account, admin) {
   return admin.rolesOf(account).some((r) => r.is_privileged)
 }
@@ -73,6 +83,6 @@ export function isPrivilegedAccount(account, admin) {
 export function manageBlockReason(account, admin, canManage) {
   if (!canManage) return 'Bạn không có quyền quản trị tài khoản'
   if (account.id === admin.myUserId) return 'Không được tự thay đổi tài khoản của chính mình'
-  if (!admin.isSystemAdmin && isPrivilegedAccount(account, admin)) return 'Chỉ quản trị hệ thống được thay đổi tài khoản có vai trò đặc quyền'
+  if (!admin.isSuperAdmin && isPrivilegedAccount(account, admin)) return 'Chỉ quản trị tối cao được thay đổi tài khoản quản trị hệ thống hoặc quản trị tối cao'
   return null
 }

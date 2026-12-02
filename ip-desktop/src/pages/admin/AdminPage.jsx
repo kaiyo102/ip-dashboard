@@ -30,6 +30,13 @@ export default function AdminPage({ params }) {
           <h1>Quản trị hệ thống</h1>
         </div>
         <div className="heading-actions">
+          {admin.isSuperAdmin ? (
+            <span className="demo-badge" title="Toàn quyền, quản lý được cả quản trị hệ thống">Bạn: Quản trị tối cao</span>
+          ) : (
+            admin.isSystemAdmin && (
+              <span className="demo-badge" title="Không quản lý được tài khoản quản trị hệ thống / tối cao">Bạn: Quản trị hệ thống</span>
+            )
+          )}
           {!canManage && canView && <span className="demo-badge">Chỉ xem</span>}
           <button type="button" className="export-button" onClick={admin.reloadAll}>
             <RefreshCw size={15} /> Tải lại

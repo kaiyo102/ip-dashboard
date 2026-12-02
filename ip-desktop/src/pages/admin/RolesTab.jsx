@@ -2,8 +2,9 @@
 // (module × hành động × phạm vi) của từng vai trò. Sửa trong ma trận rồi bấm "Lưu phân quyền":
 // mỗi ô thay đổi gọi RPC admin_set_role_permission.
 import { useMemo, useState } from 'react'
-import { Pencil, Plus, Save, ShieldAlert, Undo2, Users } from 'lucide-react'
+import { Pencil, Plus, Save, Undo2, Users } from 'lucide-react'
 import RoleDialog from '../../components/admin/RoleDialog'
+import { RoleIcon } from '../../components/admin/AccountParts'
 import { Badge, ErrorBanner, TableState } from '../../components/ui'
 import { accountName } from '../../hooks/admin'
 import { useAsync } from '../../hooks/useAsync'
@@ -64,8 +65,8 @@ export default function RolesTab({ admin, canManage, showToast }) {
   // Lý do chỉ xem (null = được sửa). Khớp các kiểm tra trong admin_set_role_permission.
   let readOnly = null
   if (!canManage) readOnly = 'Bạn không có quyền quản trị phân quyền.'
-  else if (role?.code === 'system_admin') readOnly = 'Quản trị hệ thống luôn giữ mọi quyền; không sửa ở đây để tránh tự khoá hệ thống.'
-  else if (role?.is_privileged && !admin.isSystemAdmin) readOnly = 'Vai trò đặc quyền chỉ quản trị hệ thống được sửa.'
+  else if (role?.code === 'super_admin') readOnly = 'Quản trị tối cao luôn giữ toàn quyền hệ thống; quyền này cố định để không ai tự khoá hệ thống.'
+  else if (role?.is_privileged && !admin.isSuperAdmin) readOnly = 'Chỉ quản trị tối cao được sửa quyền của vai trò này.'
   else if (iHoldIt && !admin.isSystemAdmin) readOnly = 'Bạn đang giữ vai trò này nên không được tự sửa quyền của nó.'
   const rowLocked = (module) => role?.is_system && module.code === 'access_control' && !admin.isSystemAdmin
 
@@ -138,7 +139,7 @@ export default function RolesTab({ admin, canManage, showToast }) {
             <button key={r.code} type="button" className={`ui-role-item ${role?.code === r.code ? 'active' : ''}`} onClick={() => selectRole(r.code)}>
               <strong>
                 {r.name}
-                {r.is_privileged && <ShieldAlert size={12} className="ui-role-priv" />}
+                <RoleIcon role={r} />
               </strong>
               <small>
                 {users} tài khoản · {perms} quyền{r.is_system ? ' · hệ thống' : ''}
@@ -160,11 +161,15 @@ export default function RolesTab({ admin, canManage, showToast }) {
                 <p>{role.description || <span className="muted">Chưa có mô tả</span>}</p>
                 <div>
                   {role.is_system && <Badge tone="blue">Vai trò hệ thống</Badge>}
-                  {role.is_privileged && <Badge tone="red">Đặc quyền</Badge>}
+                  {role.code === 'super_admin' ? (
+                    <Badge tone="red">Cấp cao nhất · toàn quyền</Badge>
+                  ) : (
+                    role.is_privileged && <Badge tone="red">Đặc quyền · chỉ quản trị tối cao quản lý</Badge>
+                  )}
                   {iHoldIt && <Badge tone="amber">Bạn đang giữ</Badge>}
                 </div>
               </div>
-              {canManage && (!role.is_system || admin.isSystemAdmin) && (
+              {canManage && (!role.is_system || admin.isSystemAdmin) && (!role.is_privileged || admin.isSuperAdmin) && (
                 <button type="button" className="ui-btn ghost" onClick={() => setDialog(role)}>
                   <Pencil size={15} /> Sửa tên, mô tả
                 </button>

@@ -235,7 +235,7 @@ export default function EditAccountDialog({ account, admin, canCreateEmployee, a
         />
 
         <h4 className="full ui-section-title">Vai trò</h4>
-        <RoleChecklist roles={admin.roles} selected={roles} onToggle={toggleRole} isSystemAdmin={admin.isSystemAdmin} />
+        <RoleChecklist roles={admin.roles} selected={roles} onToggle={toggleRole} canGrantPrivileged={admin.isSuperAdmin} />
 
         {!approve && (
           <>
