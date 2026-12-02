@@ -2,7 +2,7 @@
 import { Search, Bell } from 'lucide-react'
 import AccountMenu from './AccountMenu'
 
-export default function Header({ onLogout }) {
+export default function Header({ user, onLogout }) {
   return (
     <header className="topbar">
       <label className="search-box">
@@ -22,7 +22,7 @@ export default function Header({ onLogout }) {
           <i />
         </button>
 
-        <AccountMenu onLogout={onLogout} />
+        <AccountMenu user={user} onLogout={onLogout} />
       </div>
     </header>
   )

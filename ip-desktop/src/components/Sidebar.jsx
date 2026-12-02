@@ -55,7 +55,7 @@ const icons = {
   database: Database,
 }
 
-export default function Sidebar() {
+export default function Sidebar({ activePage, onNavigate }) {
   return (
     <aside className="sidebar">
       <div className="brand">
@@ -67,9 +67,15 @@ export default function Sidebar() {
           <section className="nav-group" key={group.title}>
             <h2>{group.title}</h2>
             {group.items.map((item) => {
+              const isActive = activePage === item.page
               const Icon = icons[item.icon]
+
+              function handleClick(e) {
+                e.preventDefault()                       // chặn thẻ <a href="#"> nhảy trang
+                if (item.page) onNavigate(item.page)     // mục chưa có trang thì bỏ qua
+              }
               return (
-                <a className={`nav-item ${item.active ? 'active' : ''}`} href="#" key={item.label}>
+                <a className={`nav-item ${isActive ? 'active' : ''}`} href="#" key={item.label} onClick={handleClick}>
                   <Icon size={17} strokeWidth={1.8} />
                   <span>{item.label}</span>
                 </a>

@@ -170,6 +170,26 @@
   transform: translateY(0);
 }
 
+.login-button:disabled {
+  background: #93b4f5;
+  box-shadow: none;
+  transform: none;
+  cursor: not-allowed;
+}
+
+/* Error message */
+
+.login-error {
+  margin-bottom: 14px;
+  padding: 11px 14px;
+  color: #b42318;
+  background: #fef3f2;
+  border: 1px solid #fecdca;
+  border-radius: 9px;
+  font-size: 13px;
+  line-height: 1.5;
+}
+
 /* Footer */
 
 .login-footer {

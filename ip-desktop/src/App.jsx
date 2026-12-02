@@ -1,29 +1,49 @@
 
-import { useState } from 'react'
+import { useCallback, useState } from 'react'
 
 import DashboardLayout from './layouts/DashboardLayout'
 import Dashboard from './pages/Dashboard'
 import Login from './pages/Login'
+import { useAuth } from './hooks/auth'
+import DataAdmin from './pages/DataAdmin'
+import { useProfile } from './hooks/profiles'
+import WarehouseOverview from './pages/warehouse/WarehouseOverview'
+import MaterialStock from './pages/warehouse/MaterialStock'
+import StockMovementsPage from './pages/warehouse/StockMovementsPage'
+import Stocktake from './pages/warehouse/Stocktake'
+import Projects from './pages/projects/Projects'
+
+// Mã trang (trường "page" trong data/dashboardData.js) -> component
+const PAGES = {
+  dashboard: Dashboard,
+  projects: Projects,
+  data: DataAdmin,
+  'wh-overview': WarehouseOverview,
+  'wh-materials': MaterialStock,
+  'wh-receipts': (props) => <StockMovementsPage type="receipt" {...props} />,
+  'wh-issues': (props) => <StockMovementsPage type="issue" {...props} />,
+  'wh-stocktake': Stocktake,
+}
 
 export default function App() {
-  const [isLoggedIn, setIsLoggedIn] = useState(false)
+  const { user, isAuthenticated, loading, signIn, signOut } = useAuth()
+  // params: dữ liệu kèm theo khi chuyển trang, VD { projectId } để mở sẵn một công trình.
+  // seq tăng mỗi lần chuyển trang -> trang được tạo lại với params mới.
+  const [route, setRoute] = useState({ page: 'dashboard', params: null, seq: 0 })
+  const { authUser, profile, loading: profileLoading, error: profileError, reload } = useProfile(user?.id)
 
-  const handleLogin = () => {
-    setIsLoggedIn(true)
-  }
+  const navigate = useCallback((page, params = null) => {
+    setRoute((r) => ({ page, params, seq: r.seq + 1 }))
+  }, [])
 
-  const handleLogout = () => {
-    setIsLoggedIn(false)
-  }
+  if (loading) return null // hoặc một màn hình "Đang tải..."
+  if (!isAuthenticated) return <Login onLogin={signIn} />
 
-  // Chưa đăng nhập: hiển thị Login
-  if (!isLoggedIn) {
-    return <Login onLogin={handleLogin} />
-  }
+  const Page = PAGES[route.page] || Dashboard
 
   return (
-    <DashboardLayout onLogout={handleLogout}>
-      <Dashboard />
+    <DashboardLayout user={user} onLogout={signOut} activePage={route.page} onNavigate={navigate}>
+      <Page key={route.seq} params={route.params} onNavigate={navigate} user={user} profile={profile} />
     </DashboardLayout>
   )
 }

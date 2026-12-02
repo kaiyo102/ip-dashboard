@@ -11,6 +11,7 @@
     "dist:portable": "npm run build && electron-builder --win portable"
   },
   "dependencies": {
+    "@supabase/supabase-js": "^2.119.2",
     "lucide-react": "^1.83.0",
     "react": "*",
     "react-dom": "*"

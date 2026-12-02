@@ -8,17 +8,21 @@ export default function Login({ onLogin }) {
   const [password, setPassword] = useState('')
   const [showPassword, setShowPassword] = useState(false)
 
-  const handleSubmit = (e) => {
+  const [error, setError] = useState('')
+  const [submitting, setSubmitting] = useState(false)
+
+  const handleSubmit = async (e) => {
     e.preventDefault()
+    if (submitting) return
 
-    if (!email.trim() || !password.trim()) {
-      alert('Vui lòng nhập đầy đủ thông tin!')
-      return
+    setError('')
+    setSubmitting(true)
+    try {
+      const { error } = await onLogin(email, password)
+      if (error) setError(error)
+    } finally {
+      setSubmitting(false)
     }
-
-    // Demo: chấp nhận khi đã nhập đủ thông  tin.
-    // Sau này thay bằng xác thực Supabase.
-    onLogin()
   }
 
   return (
@@ -66,8 +70,18 @@ export default function Login({ onLogin }) {
             </button>
           </div>
 
-          <button type="submit" className="login-button">
-            Đăng nhập
+          {error && (
+            <div className="login-error" role="alert">
+              {error}
+            </div>
+          )}
+
+          <button
+            type="submit"
+            className="login-button"
+            disabled={submitting}
+          >
+            {submitting ? 'Đang đăng nhập...' : 'Đăng nhập'}
           </button>
         </form>
 
