@@ -13,6 +13,11 @@ import StockMovementsPage from './pages/warehouse/StockMovementsPage'
 import Stocktake from './pages/warehouse/Stocktake'
 import Projects from './pages/projects/Projects'
 import AdminPage from './pages/admin/AdminPage'
+import SiteMaterials from './pages/site/SiteMaterials'
+import SiteTools from './pages/site/SiteTools'
+import SiteInspections from './pages/site/SiteInspections'
+import SiteSurveys from './pages/site/SiteSurveys'
+import SiteDesigns from './pages/site/SiteDesigns'
 
 // Mã trang (trường "page" trong data/dashboardData.js) -> component
 const PAGES = {
@@ -20,6 +25,11 @@ const PAGES = {
   projects: Projects,
   admin: AdminPage,
   data: DataAdmin,
+  'site-materials': SiteMaterials,
+  'site-tools': SiteTools,
+  'site-inspections': SiteInspections,
+  'site-surveys': SiteSurveys,
+  'site-designs': SiteDesigns,
   'wh-overview': WarehouseOverview,
   'wh-materials': MaterialStock,
   'wh-receipts': (props) => <StockMovementsPage type="receipt" {...props} />,

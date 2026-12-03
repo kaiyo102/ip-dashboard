@@ -1,0 +1,57 @@
+/* ===================================================================
+   Màn hình nhóm Hiện trường (pages/site, components/site).
+   Dùng lại lớp ui- của ui.css; chỉ thêm phần riêng: mặt bằng khảo sát,
+   lưới ảnh, bảng so sánh phương án. Tiền tố site-.
+   =================================================================== */
+
+.site-project-meta { display: inline-flex; align-items: center; gap: 8px; }
+
+/* ---------- Đợt khảo sát: tiêu đề chi tiết ---------- */
+.site-detail-head { display: flex; align-items: flex-start; justify-content: space-between; gap: 12px; padding: 14px 18px; }
+.site-detail-head h2 { margin: 0; font-size: 17px; color: #142130; }
+.site-detail-head p { margin: 4px 0 0; font-size: 12px; color: #75808e; }
+.site-detail-head .site-detail-actions { display: flex; flex-wrap: wrap; gap: 8px; justify-content: flex-end; }
+
+/* ---------- Mặt bằng khảo sát (SVG) ---------- */
+.site-plan { padding: 12px 16px 16px; }
+.site-plan-toolbar { display: flex; align-items: center; gap: 10px; flex-wrap: wrap; margin-bottom: 10px; font-size: 11px; color: #657386; }
+.site-plan-legend { display: inline-flex; align-items: center; gap: 5px; }
+.site-plan-legend i { display: inline-block; width: 16px; height: 4px; border-radius: 2px; }
+.site-plan svg { width: 100%; height: 420px; background: #fbfaf7; border: 1px solid #eeebe5; border-radius: 6px; }
+.site-plan .room { fill: #fff; stroke: #344357; }
+.site-plan .room.selected { fill: #eaf3fb; stroke: #2580c4; }
+.site-plan .room-label { fill: #172638; font-weight: 600; }
+.site-plan .room-size { fill: #84909d; }
+.site-plan .facade { stroke: #b9b2a6; stroke-dasharray: 4 4; }
+.site-plan .facade-label { fill: #84909d; }
+.site-plan .pin { fill: #ef8b18; stroke: #fff; }
+
+/* ---------- Ảnh hiện trạng ---------- */
+.site-photo-grid { display: grid; grid-template-columns: repeat(auto-fill, minmax(170px, 1fr)); gap: 12px; padding: 14px 16px; }
+.site-photo { background: #fff; border: 1px solid #e5e1da; border-radius: 8px; overflow: hidden; display: flex; flex-direction: column; }
+.site-photo-thumb { height: 130px; background: #efede8; display: flex; align-items: center; justify-content: center; cursor: zoom-in; border: 0; padding: 0; }
+.site-photo-thumb img { width: 100%; height: 100%; object-fit: cover; display: block; }
+.site-photo-body { padding: 8px 10px; font-size: 11px; color: #4b5968; display: flex; flex-direction: column; gap: 3px; }
+.site-photo-body strong { font-size: 11.5px; color: #172638; }
+.site-photo-actions { display: flex; justify-content: flex-end; padding: 0 6px 6px; }
+.site-lightbox { max-width: 100%; max-height: 70vh; display: block; margin: 0 auto; border-radius: 6px; }
+
+/* ---------- Thiết kế mẫu ---------- */
+.site-params { width: 100%; border-collapse: collapse; }
+.site-params td { padding: 4px 4px 4px 0; vertical-align: top; }
+.site-params td:last-child { width: 1%; }
+.site-compare th.chosen, .site-compare td.chosen { background: #f1f8f3; }
+.site-json { font-family: Consolas, 'Courier New', monospace; font-size: 12px; }
+.site-param-chips { display: flex; flex-wrap: wrap; gap: 4px; }
+.site-param-chips span { font-size: 10.5px; padding: 2px 6px; border-radius: 4px; background: #f1efea; color: #4b5968; }
+
+/* ---------- Tạo hạng mục tự động ---------- */
+.site-gen-list { max-height: 360px; overflow-y: auto; border: 1px solid #eeebe5; border-radius: 6px; }
+.site-gen-list .ui-table td { vertical-align: middle; }
+.site-gen-list .ui-input, .site-gen-list .ui-select { height: 30px; }
+
+/* ---------- In ấn ---------- */
+.site-print-title { text-align: center; padding: 6px 0 14px; }
+.site-print-title h2 { margin: 0 0 4px; font-size: 16px; }
+.site-print-title p { margin: 0; font-size: 12px; }
+.ui-table tr.is-selected td { background: #fff6e8; }

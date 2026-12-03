@@ -5,7 +5,7 @@
 import { useMemo } from 'react'
 import { useAsync } from './useAsync.js'
 import { fetchEmployees, fetchPartners, fetchProjects } from '../services/common.js'
-import { fetchStock } from '../services/warehouse.js'
+import { fetchCentralStore, fetchStock } from '../services/warehouse.js'
 
 // Nhà cung cấp còn giao dịch
 const fetchSuppliers = async () => (await fetchPartners()).filter((p) => p.is_supplier && p.is_active)
@@ -56,4 +56,19 @@ export function useWarehouseLookups({ stock = true } = {}) {
       },
     }
   }, [loading, error, projects.data, employees.data, suppliers.data, stockRows.data, reloadProjects, reloadEmployees, reloadSuppliers, reloadStock])
+}
+
+// Kho chung của công ty: { store, missing, loading, error, reload }
+//   store   = { id, project_id, name } hoặc null
+//   missing = true khi CSDL chưa chạy migration kho chung
+export function useCentralStore() {
+  const query = useAsync(fetchCentralStore, [])
+  const data = query.data
+  return {
+    store: data && !data.missing ? data : null,
+    missing: Boolean(data?.missing),
+    loading: query.loading,
+    error: query.error,
+    reload: query.reload,
+  }
 }
