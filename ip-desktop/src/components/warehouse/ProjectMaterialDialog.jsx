@@ -129,6 +129,7 @@ export default function ProjectMaterialDialog({ projectId, projectName, editing,
             </Field>
             <Field label="Vật tư" required full hint={`${options.length} vật tư phù hợp (đã ẩn vật tư công trình đã có)`}>
               <select className="ui-select" size={6} value={form.materialId} onChange={set('materialId')}>
+                <option value="">— Chọn vật tư —</option>
                 {options.map((c) => (
                   <option key={c.id} value={c.id}>
                     {c.name} ({c.unit}){c.code ? ` · ${c.code}` : ''}{c.spec ? ` · ${c.spec}` : ''}
