@@ -18,6 +18,7 @@ import SiteTools from './pages/site/SiteTools'
 import SiteInspections from './pages/site/SiteInspections'
 import SiteSurveys from './pages/site/SiteSurveys'
 import SiteDesigns from './pages/site/SiteDesigns'
+import UpdatePrompt from './components/UpdatePrompt'
 
 // Mã trang (trường "page" trong data/dashboardData.js) -> component
 const PAGES = {
@@ -48,14 +49,18 @@ export default function App() {
     setRoute((r) => ({ page, params, seq: r.seq + 1 }))
   }, [])
 
-  if (loading) return null // hoặc một màn hình "Đang tải..."
-  if (!isAuthenticated) return <Login onLogin={signIn} />
-
   const Page = PAGES[route.page] || Dashboard
 
   return (
-    <DashboardLayout user={user} onLogout={signOut} activePage={route.page} onNavigate={navigate}>
-      <Page key={route.seq} params={route.params} onNavigate={navigate} user={user} profile={profile} />
-    </DashboardLayout>
+    <>
+      {loading ? null : !isAuthenticated ? (
+        <Login onLogin={signIn} />
+      ) : (
+        <DashboardLayout user={user} onLogout={signOut} activePage={route.page} onNavigate={navigate}>
+          <Page key={route.seq} params={route.params} onNavigate={navigate} user={user} profile={profile} />
+        </DashboardLayout>
+      )}
+      <UpdatePrompt />
+    </>
   )
 }

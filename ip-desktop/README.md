@@ -74,3 +74,22 @@ npm.cmd run dev
 npm.cmd run build
 npm.cmd run dist
 
+## Cập nhật qua GitHub Releases
+
+Ứng dụng kiểm tra bản phát hành khi mở và hiện hộp thoại để người dùng tải/cài đặt hoặc bỏ qua phiên bản đó. Bỏ qua chỉ áp dụng cho đúng phiên bản đã chọn; bản phát hành mới hơn vẫn được thông báo. Tính năng này dùng bộ cài Windows NSIS, không áp dụng cho bản portable.
+
+Kho phát hành được cấu hình là `kaiyo102/ip-dashboard`. Để phát hành:
+
+1. Tăng `version` trong `package.json`.
+2. Tạo GitHub token có quyền ghi nội dung kho. Không lưu token trong mã nguồn hoặc commit token.
+3. Trong PowerShell, từ thư mục `ip-desktop`, đặt token tạm thời rồi chạy:
+
+   ```powershell
+   $env:GH_TOKEN = "github_pat_..."
+   npm run release
+   ```
+
+Lệnh này build ứng dụng và tải bộ cài cùng các tệp metadata cập nhật lên GitHub Release. Giữ nguyên các tệp `.exe`, `.blockmap` và `latest.yml` do Electron Builder tạo ra. Máy người dùng cần truy cập được GitHub Release để tải bản cập nhật.
+
+Bản `1.0.1` là bản đầu tiên có updater. Người dùng đang cài `1.0.0` cần cài `1.0.1` thủ công một lần; những bản sau sẽ được thông báo cập nhật trong ứng dụng. Nếu kho GitHub là private, không nhúng token phát hành vào ứng dụng; cần dùng kho phát hành công khai hoặc một dịch vụ cập nhật có xác thực an toàn.
+

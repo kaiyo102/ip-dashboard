@@ -1,6 +1,6 @@
 {
   "name": "ip-desktop",
-  "version": "1.0.0",
+  "version": "1.0.1",
   "description": "IP Desktop Dashboard",
   "main": "electron/main.cjs",
   "type": "module",
@@ -8,10 +8,12 @@
     "dev": "concurrently -k \"vite\" \"wait-on http://localhost:5173 && electron .\"",
     "build": "vite build",
     "dist": "npm run build && electron-builder --win nsis",
+    "release": "npm run build && electron-builder --win nsis --publish always",
     "dist:portable": "npm run build && electron-builder --win portable"
   },
   "dependencies": {
     "@supabase/supabase-js": "^2.119.2",
+    "electron-updater": "^6.8.11",
     "lucide-react": "^1.83.0",
     "react": "*",
     "react-dom": "*"
@@ -29,6 +31,12 @@
     "productName": "IP Desktop",
     "directories": {
       "output": "release"
+    },
+    "publish": {
+      "provider": "github",
+      "owner": "kaiyo102",
+      "repo": "ip-dashboard",
+      "releaseType": "release"
     },
     "files": [
       "dist/**/*",

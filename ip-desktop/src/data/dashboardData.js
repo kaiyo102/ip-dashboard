@@ -41,9 +41,9 @@ export const navigation = [
     ],
   },
   {
-    title: 'HỆ THỐNG',
+    title: 'QUẢN TRỊ',
     items: [
-      { label: 'Quản trị', icon: 'shield-check', page: 'admin' },
+      { label: 'Phân quyền', icon: 'shield-check', page: 'admin' },
       { label: 'Dữ liệu', icon: 'database', page: 'data' },
     ],
   },
